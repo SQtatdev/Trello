@@ -29,7 +29,7 @@ export default function BoardColumn({ list, onAddCard, onUpdateCard, onDeleteCar
 
   return (
     <div ref={setNodeRef} style={style}
-      className="w-64 shrink-0 bg-gray-100 rounded-xl shadow flex flex-col max-h-[calc(100vh-7rem)]">
+      className="w-64 shrink-0 bg-[var(--list-background)] rounded-xl shadow flex flex-col max-h-[calc(100vh-7rem)]">
       {/* Header */}
       <div className="flex items-center justify-between px-3 pt-3 pb-1">
         {editingTitle ? (
@@ -37,14 +37,14 @@ export default function BoardColumn({ list, onAddCard, onUpdateCard, onDeleteCar
             onChange={e => setTitle(e.target.value)}
             onBlur={handleTitleBlur}
             onKeyDown={e => e.key === 'Enter' && handleTitleBlur()}
-            className="flex-1 bg-white border border-blue-400 rounded px-2 py-0.5 text-sm
-                       font-semibold text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="flex-1 bg-[var(--card-background)] border border-blue-400 rounded px-2 py-0.5 text-sm
+                       font-semibold text-[var(--board-text)] focus:outline-none focus:ring-2 focus:ring-blue-500"
           />
         ) : (
           <h3 onClick={() => setEditingTitle(true)}
-            className="flex-1 text-gray-800 font-semibold text-sm px-1 cursor-pointer hover:bg-gray-200 rounded py-0.5">
+            className="flex-1 text-[var(--board-text)] font-semibold text-sm px-1 cursor-pointer hover:bg-black/5 rounded py-0.5">
             {list.title}
-            <span className="ml-1.5 text-gray-400 font-normal text-xs">{list.cards.length}</span>
+            <span className="ml-1.5 opacity-50 font-normal text-xs">{list.cards.length}</span>
           </h3>
         )}
 
@@ -112,8 +112,8 @@ export default function BoardColumn({ list, onAddCard, onUpdateCard, onDeleteCar
           </form>
         ) : (
           <button onClick={() => setAddingCard(true)}
-            className="w-full flex items-center gap-1.5 text-gray-500 hover:text-gray-800
-                       hover:bg-gray-200 rounded-xl px-3 py-2 transition-all text-sm">
+            className="w-full flex items-center gap-1.5 text-[var(--board-text)] opacity-60 hover:opacity-100
+                       hover:bg-black/5 rounded-xl px-3 py-2 transition-all text-sm">
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
             </svg>

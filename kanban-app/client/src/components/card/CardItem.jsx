@@ -22,14 +22,14 @@ export default function CardItem({ card, onUpdate, onDelete, overlay = false }) 
   };
 
   if (overlay) return (
-    <div className="w-64 bg-white border border-blue-400 rounded-xl p-3 shadow-2xl rotate-1 cursor-grabbing">
-      <p className="text-gray-800 text-sm">{card.title}</p>
+    <div className="w-64 bg-[var(--card-background,#fff)] border border-blue-400 rounded-xl p-3 shadow-2xl rotate-1 cursor-grabbing">
+      <p className="text-[var(--board-text,#1f2937)] text-sm">{card.title}</p>
     </div>
   );
 
   return (
     <div ref={setNodeRef} style={style}
-      className="group bg-white hover:bg-gray-50 border border-transparent hover:border-blue-300
+      className="group bg-[var(--card-background)] hover:brightness-95 border border-transparent hover:border-blue-300
                  rounded-xl p-3 cursor-grab active:cursor-grabbing shadow-sm
                  hover:shadow-md transition-all duration-150"
       {...attributes} {...listeners}
@@ -41,12 +41,12 @@ export default function CardItem({ card, onUpdate, onDelete, overlay = false }) 
             onBlur={handleSave}
             onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); handleSave(); } }}
             className="w-full border border-blue-400 rounded-lg px-2 py-1.5 text-sm
-                       resize-none focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-800"
+                       resize-none focus:outline-none focus:ring-2 focus:ring-blue-500 text-[var(--board-text)]"
           />
         </div>
       ) : (
         <div className="flex items-start justify-between gap-2">
-          <p className="text-gray-800 text-sm leading-relaxed flex-1">{card.title}</p>
+          <p className="text-[var(--board-text)] text-sm leading-relaxed flex-1">{card.title}</p>
           <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
             <button
               onPointerDown={e => e.stopPropagation()}

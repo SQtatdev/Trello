@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import {
@@ -10,8 +10,11 @@ import { boardService } from '../services/board.service';
 import { listService }  from '../services/list.service';
 import { cardService }  from '../services/card.service';
 import { useAuth } from '../context/AuthContext';
+import { useBoardCustomization } from '../hooks/useBoardCustomization';
+import { buildBoardCssVars, getPatternOverlayStyle } from '../utils/boardTheme';
 import BoardColumn from '../components/board/BoardColumn';
 import CardItem    from '../components/card/CardItem';
+import BoardCustomizationPanel from '../components/board/BoardCustomizationPanel';
 
 export default function BoardPage() {
   const { id } = useParams();
@@ -24,6 +27,22 @@ export default function BoardPage() {
   const [activeCard, setActiveCard] = useState(null);
   const [showListForm, setShowListForm] = useState(false);
   const [listTitle, setListTitle]   = useState('');
+  const [customizeOpen, setCustomizeOpen] = useState(false);
+
+  const {
+    values: customization,
+    setField: setCustomizationField,
+    reset: resetCustomization,
+    save: saveCustomization,
+    saving: savingCustomization,
+    isDirty: customizationDirty,
+  } = useBoardCustomization(board, setBoard);
+
+  const boardCssVars = useMemo(() => buildBoardCssVars(customization), [customization]);
+  const patternOverlayStyle = useMemo(
+    () => getPatternOverlayStyle(customization.backgroundPattern),
+    [customization.backgroundPattern]
+  );
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } })
@@ -139,9 +158,17 @@ export default function BoardPage() {
   );
 
   return (
-    <div className="min-h-screen flex flex-col" style={{ background: '#1d6fa4' }}>
+    <div
+      className="min-h-screen flex flex-col relative"
+      style={{ background: 'var(--board-background)', ...boardCssVars }}
+    >
+      {/* Background pattern overlay (CSS-only, no external images) */}
+      {patternOverlayStyle && (
+        <div className="absolute inset-0 pointer-events-none" style={patternOverlayStyle} />
+      )}
+
       {/* Navbar */}
-      <nav className="h-12 flex items-center px-4 gap-4 shrink-0" style={{ background: 'rgba(0,0,0,0.2)' }}>
+      <nav className="relative h-12 flex items-center px-4 gap-4 shrink-0" style={{ background: 'rgba(0,0,0,0.2)' }}>
         {/* Logo */}
         <button onClick={() => navigate('/')} className="flex items-center gap-1.5 hover:bg-white/10 px-2 py-1 rounded transition-colors">
           <svg className="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor">
@@ -154,6 +181,20 @@ export default function BoardPage() {
         <h1 className="text-white font-bold text-sm px-3 py-1.5 hover:bg-white/10 rounded transition-colors cursor-default">
           {board?.title}
         </h1>
+
+        {/* Customize board */}
+        <button
+          onClick={() => setCustomizeOpen(true)}
+          className="flex items-center gap-1.5 bg-white/15 hover:bg-white/25 text-white text-xs
+                     font-medium px-3 py-1.5 rounded transition-colors"
+        >
+          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+              d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h14a2 2 0 012 2v7a4 4 0 01-4 4H7zm0 0a4 4 0 004-4V5" />
+            <circle cx="17.5" cy="7.5" r="1.2" fill="currentColor" stroke="none" />
+          </svg>
+          Customize board
+        </button>
 
         <div className="flex-1" />
 
@@ -171,7 +212,7 @@ export default function BoardPage() {
       </nav>
 
       {/* Board */}
-      <div className="flex-1 overflow-x-auto p-4">
+      <div className="relative flex-1 overflow-x-auto p-4">
         <DndContext
           sensors={sensors}
           collisionDetection={closestCorners}
@@ -196,7 +237,7 @@ export default function BoardPage() {
               {/* Add list */}
               <div className="w-64 shrink-0">
                 {showListForm ? (
-                  <div className="bg-gray-100 rounded-xl p-2 shadow">
+                  <div className="bg-[var(--list-background)] rounded-xl p-2 shadow">
                     <form onSubmit={handleAddList} className="space-y-2">
                       <input
                         autoFocus
@@ -243,6 +284,17 @@ export default function BoardPage() {
           </DragOverlay>
         </DndContext>
       </div>
+
+      <BoardCustomizationPanel
+        open={customizeOpen}
+        onClose={() => setCustomizeOpen(false)}
+        customization={customization}
+        setField={setCustomizationField}
+        reset={resetCustomization}
+        save={saveCustomization}
+        saving={savingCustomization}
+        isDirty={customizationDirty}
+      />
     </div>
   );
 }

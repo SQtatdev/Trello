@@ -1,5 +1,6 @@
 // server/controllers/board.controller.js
 const prisma = require('../services/prisma.service');
+const { parseCustomizationPayload } = require('../utils/customization.utils');
 
 // GET /api/boards
 const getBoards = async (req, res) => {
@@ -65,4 +66,29 @@ const getBoardById = async (req, res) => {
   res.json({ board });
 };
 
-module.exports = { getBoards, createBoard, deleteBoard, getBoardById };
+// PUT /api/boards/:id/customization
+const updateBoardCustomization = async (req, res) => {
+  const { id } = req.params;
+
+  const board = await prisma.board.findUnique({ where: { id } });
+  if (!board) {
+    return res.status(404).json({ message: 'Доска не найдена' });
+  }
+  if (board.userId !== req.user.id) {
+    return res.status(403).json({ message: 'Нет доступа' });
+  }
+
+  const { data, errors } = parseCustomizationPayload(req.body);
+  if (errors.length > 0) {
+    return res.status(400).json({ message: 'Некорректные данные кастомизации', errors });
+  }
+
+  const updated = await prisma.board.update({
+    where: { id },
+    data,
+  });
+
+  res.json({ board: updated });
+};
+
+module.exports = { getBoards, createBoard, deleteBoard, getBoardById, updateBoardCustomization };

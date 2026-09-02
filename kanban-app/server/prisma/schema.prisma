@@ -25,6 +25,16 @@ model Board {
   createdAt DateTime @default(now())
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   lists     List[]
+
+  // ── Кастомизация оформления доски ──────────────────────
+  backgroundType            String  @default("gradient") // "solid" | "gradient" | "pattern"
+  backgroundColor           String  @default("#0079bf")
+  backgroundSecondaryColor  String  @default("#1d6fa4")
+  backgroundGradientAngle   Int     @default(135)
+  backgroundPattern         String  @default("none")     // "none" | "dots" | "grid" | "diagonal" | "waves" | "geometric"
+  listColor                 String  @default("#f1f2f4")
+  cardColor                 String  @default("#ffffff")
+  textColor                 String  @default("#172b4d")
 }
 
 model List {
